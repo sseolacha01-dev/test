@@ -6,77 +6,40 @@
   <title>StoreFree Key System</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #121826;
-      --text: #e6edf7;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --ok: #22c55e;
-      --err: #ef4444;
-      --border: #243047;
+      --bg: #0b0f17; --card: #121826; --text: #e6edf7; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-hover: #2563eb; --ok: #22c55e; --err: #ef4444; --border: #243047;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #172238, var(--bg) 60%);
-      color: var(--text);
+      background: radial-gradient(circle at top, #172238, var(--bg) 60%); color: var(--text);
     }
     .card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 20px 50px rgba(0,0,0,.45);
+      width: 100%; max-width: 460px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,.45);
     }
     h1 { margin: 0 0 8px; font-size: 22px; }
-    p { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    select {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0d1320; color: var(--text); font-size: 14px; margin-bottom: 16px;
+    }
     .btn {
-      width: 100%;
-      border: 0;
-      border-radius: 10px;
-      padding: 13px 16px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background: var(--accent);
+      width: 100%; border: 0; border-radius: 10px; padding: 13px 16px; font-size: 15px;
+      font-weight: 600; cursor: pointer; color: #fff; background: var(--accent);
     }
     .btn:hover { background: var(--accent-hover); }
     .btn:disabled { opacity: .6; cursor: not-allowed; }
     .box {
-      margin-top: 18px;
-      padding: 14px;
-      border-radius: 10px;
-      background: #0d1320;
-      border: 1px solid var(--border);
-      display: none;
+      margin-top: 18px; padding: 14px; border-radius: 10px; background: #0d1320;
+      border: 1px solid var(--border); display: none;
     }
     .box.show { display: block; }
     .key-row { display: flex; gap: 8px; align-items: center; }
-    .key-val {
-      flex: 1;
-      font-family: ui-monospace, Consolas, monospace;
-      font-size: 14px;
-      color: var(--ok);
-      word-break: break-all;
-    }
-    .copy-btn {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #1a253b;
-      color: var(--text);
-      cursor: pointer;
-      font-size: 13px;
-    }
+    .key-val { flex: 1; font-family: ui-monospace, Consolas, monospace; font-size: 14px; color: var(--ok); word-break: break-all; }
+    .copy-btn { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: #1a253b; color: var(--text); cursor: pointer; font-size: 13px; }
     .status { margin-top: 12px; font-size: 13px; color: var(--muted); }
     .status.err { color: var(--err); }
     .status.ok { color: var(--ok); }
@@ -85,12 +48,19 @@
 <body>
   <main class="card">
     <h1>Lấy Key Truy Cập</h1>
-    <p>Hoàn tất bước rút gọn trên Link4M để hệ thống xác thực phiên và cấp key tự động.</p>
+    <p>Chọn đúng mục bạn cần lấy key, vượt Link4M xong hệ thống mới cấp key cho mục đó.</p>
+
+    <label for="targetSelect">Chọn mục cần getkey</label>
+    <select id="targetSelect">
+      <option value="vip-1d">Key VIP 1 Ngày</option>
+      <option value="script-a">Key Script / Tool A</option>
+      <option value="module-b">Key Module B</option>
+    </select>
 
     <button id="getKeyBtn" class="btn" type="button">Vượt Link4M để lấy Key</button>
 
     <div id="resultBox" class="box">
-      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Key của bạn:</div>
+      <div id="resultLabel" style="font-size:12px;color:var(--muted);margin-bottom:6px;">Key của bạn:</div>
       <div class="key-row">
         <div id="keyText" class="key-val"></div>
         <button id="copyBtn" class="copy-btn" type="button">Copy</button>
@@ -102,9 +72,11 @@
 
   <script>
     const WORKER_URL = "https://sseolacha.suongdodz.workers.dev";
+    const selectEl = document.getElementById("targetSelect");
     const btn = document.getElementById("getKeyBtn");
     const statusEl = document.getElementById("status");
     const resultBox = document.getElementById("resultBox");
+    const resultLabel = document.getElementById("resultLabel");
     const keyText = document.getElementById("keyText");
     const copyBtn = document.getElementById("copyBtn");
 
@@ -114,15 +86,20 @@
     }
 
     async function createKeyLink() {
+      const item = selectEl.value;
       btn.disabled = true;
-      setStatus("Đang tạo link Link4M...");
-      const res = await fetch(`${WORKER_URL}/create`, { method: "POST" });
+      setStatus("Đang tạo link Link4M cho mục " + item + "...");
+      const res = await fetch(`${WORKER_URL}/create`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ item })
+      });
       const data = await res.json();
       if (!res.ok || !data.ok || !data.shortUrl) {
         throw new Error(data.error || "Không tạo được link Link4M");
       }
       sessionStorage.setItem("sf_auth", JSON.stringify({
-        state: data.state, exp: data.exp, sig: data.sig
+        item, state: data.state, exp: data.exp, sig: data.sig
       }));
       window.location.href = data.shortUrl;
     }
@@ -133,6 +110,7 @@
 
       setStatus("Đang xác thực chữ ký từ server...");
       const payload = {
+        item: params.get("item") || "vip-1d",
         state: params.get("state"),
         exp: params.get("exp"),
         sig: params.get("sig")
@@ -147,6 +125,7 @@
         throw new Error(data.error || "Xác thực thất bại");
       }
       history.replaceState({}, "", window.location.pathname);
+      resultLabel.textContent = `Key cho mục (${data.item || payload.item}):`;
       keyText.textContent = data.key;
       resultBox.classList.add("show");
       setStatus("Xác thực thành công!", "ok");
