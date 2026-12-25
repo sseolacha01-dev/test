@@ -1,80 +1,37 @@
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    const cors = {
-      "Access-Control-Allow-Origin": "https://sseolacha01-dev.github.io",
-      "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-      "Content-Type": "application/json; charset=utf-8"
-    };
-    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+const WORKER_URL = "https://sseolacha.suongdodz.workers.dev";
 
-    const secret = env.KEY_SECRET || "doi-chuoi-bi-mat-khac";
-
-    async function sign(payload) {
-      const enc = new TextEncoder();
-      const key = await crypto.subtle.importKey(
-        "raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
-      );
-      const sig = await crypto.subtle.sign("HMAC", key, enc.encode(payload));
-      return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    async function verifyTurnstile(token, ip) {
-      if (!env.TURNSTILE_SECRET) return true;
-      const form = new URLSearchParams({
-        secret: env.TURNSTILE_SECRET,
-        response: token,
-        remoteip: ip || ""
-      });
-      const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-        method: "POST",
-        body: form
-      });
-      const j = await r.json();
-      return Boolean(j.success);
-    }
-
-    if (request.method === "POST" && url.pathname === "/create") {
-      const { token } = await request.json().catch(() => ({}));
-      const ok = await verifyTurnstile(token, request.headers.get("CF-Connecting-IP"));
-      if (!ok) {
-        return new Response(JSON.stringify({ ok: false, error: "Turnstile không hợp lệ" }), { status: 403, headers: cors });
-      }
-
-      const state = crypto.randomUUID().slice(0, 8).toUpperCase();
-      const exp = Date.now() + 10 * 60 * 1000;
-      const sig = await sign(`${state}.${exp}`);
-      const dest = `https://sseolacha01-dev.github.io/test/?verified=1&state=${state}&exp=${exp}&sig=${sig}`;
-
-      // Đổi endpoint nếu tài khoản Link4M của bạn dùng domain/path khác
-      const apiUrl = `https://link4m.co/api-shorten/v2?api=${encodeURIComponent(env.LINK4M_API_KEY)}&url=${encodeURIComponent(dest)}`;
-      const l4mRes = await fetch(apiUrl);
-      const l4mData = await l4mRes.json().catch(() => ({}));
-      const shortUrl = l4mData.shortenedUrl || l4mData.shortUrl || l4mData.url || "";
-
-      if (!shortUrl) {
-        return new Response(JSON.stringify({ ok: false, error: "Không tạo được link Link4M", raw: l4mData }), { status: 502, headers: cors });
-      }
-
-      return new Response(JSON.stringify({ ok: true, state, shortUrl }), { headers: cors });
-    }
-
-    if (request.method === "POST" && url.pathname === "/verify") {
-      const { token, state, exp, sig } = await request.json().catch(() => ({}));
-      const ok = await verifyTurnstile(token, request.headers.get("CF-Connecting-IP"));
-      if (!ok) {
-        return new Response(JSON.stringify({ ok: false, error: "Turnstile lần 2 thất bại" }), { status: 403, headers: cors });
-      }
-
-      const expected = await sign(`${state}.${exp}`);
-      if (!state || !exp || Date.now() > Number(exp) || sig !== expected) {
-        return new Response(JSON.stringify({ ok: false, error: "Phiên hết hạn hoặc bị sửa URL" }), { status: 400, headers: cors });
-      }
-
-      return new Response(JSON.stringify({ ok: true, key: `SF-${state}-VIP` }), { headers: cors });
-    }
-
-    return new Response(JSON.stringify({ ok: false, error: "Not found" }), { status: 404, headers: cors });
+async function createKeyLink() {
+  const res = await fetch(`${WORKER_URL}/create`, { method: "POST" });
+  const data = await res.json();
+  if (!res.ok || !data.ok || !data.shortUrl) {
+    throw new Error(data.error || "Không tạo được link Link4M");
   }
-};
+  sessionStorage.setItem("sf_auth", JSON.stringify({
+    state: data.state,
+    exp: data.exp,
+    sig: data.sig
+  }));
+  window.location.href = data.shortUrl;
+}
+
+async function verifyReturnedSession() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("verified") !== "1") return null;
+
+  const payload = {
+    state: params.get("state"),
+    exp: params.get("exp"),
+    sig: params.get("sig")
+  };
+  const res = await fetch(`${WORKER_URL}/verify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (!res.ok || !data.ok) {
+    throw new Error(data.error || "Xác thực thất bại");
+  }
+  history.replaceState({}, "", window.location.pathname);
+  return data.key;
+}
