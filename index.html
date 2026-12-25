@@ -8,7 +8,7 @@
     :root {
       --bg: #070b14; --panel: #0e1525; --card: #121a2d; --border: #23324f;
       --text: #eef4ff; --muted: #8fa1c2; --blue: #3b82f6; --indigo: #4f46e5;
-      --green: #22c55e; --red: #f87171;
+      --green: #22c55e; --red: #f87171; --discord: #5865f2;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
@@ -21,11 +21,13 @@
     .brand { font-weight: 800; font-size: 16px; color: #fff; cursor: pointer; }
     .tab-btn, .chip {
       border: 1px solid transparent; background: transparent; color: var(--muted);
-      font-size: 13px; padding: 6px 11px; border-radius: 8px; cursor: pointer;
+      font-size: 13px; padding: 6px 11px; border-radius: 8px; cursor: pointer; text-decoration: none;
     }
     .tab-btn.active, .tab-btn:hover { color: #fff; background: #18233a; border-color: var(--border); }
     .chip { background: var(--panel); border-color: var(--border); color: var(--text); }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 84px; }
+    .discord-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: #fff; }
+    .discord-link svg { width: 16px; height: 16px; flex: 0 0 auto; fill: var(--discord); }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 92px; }
     .hidden { display: none !important; }
     .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-end; margin-bottom: 18px; }
     h1 { margin: 0; font-size: 28px; }
@@ -60,7 +62,6 @@
     .meta { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; gap: 8px; }
     .free { color: var(--green); font-weight: 700; }
     .price { color: #38bdf8; font-weight: 700; }
-    .out { color: var(--red); font-weight: 700; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
     .input, .select { background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
     .input { flex: 1; min-width: 220px; }
@@ -90,10 +91,16 @@
     .toast {
       position: fixed; right: 18px; bottom: 18px; z-index: 30; padding: 12px 14px;
       border-radius: 12px; background: var(--panel); border: 1px solid var(--border); font-size: 13px;
+      display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text);
     }
+    .toast svg { width: 20px; height: 20px; flex: 0 0 auto; fill: var(--discord); }
   </style>
 </head>
 <body>
+  <template id="discord-icon-tpl">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>
+  </template>
+
   <nav class="nav">
     <div class="nav-left">
       <span class="brand" onclick="switchTab('home')">Aseity</span>
@@ -103,14 +110,15 @@
       <button class="tab-btn" data-tab="keys">Kho key</button>
     </div>
     <div class="nav-right">
-      <span class="chip">● Discord</span>
+      <a class="chip discord-link" href="https://discord.com/channels/1586010613065326634" target="_blank" rel="noopener noreferrer">
+        <span class="dc-slot"></span><span>Nhóm Discord</span>
+      </a>
       <span class="chip">0 đ +</span>
       <span class="chip" id="navUser">sseokingpc · 0 key</span>
     </div>
   </nav>
 
   <main class="wrap">
-    <!-- TRANG CHỦ -->
     <section id="tab-home">
       <div class="hero-top">
         <div>
@@ -167,11 +175,12 @@
             <span class="pill">Hỗ trợ cài đặt &amp; bảo hành 1-1</span>
           </div>
         </div>
-        <button class="btn indigo" onclick="switchTab('getkey')">Vào Server Discord ngay ↗</button>
+        <a class="btn indigo discord-link" href="https://discord.com/channels/1586010613065326634" target="_blank" rel="noopener noreferrer">
+          <span class="dc-slot"></span><span>Nhóm Discord ↗</span>
+        </a>
       </div>
     </section>
 
-    <!-- CỬA HÀNG VIP -->
     <section id="tab-shop" class="hidden">
       <h1>Cửa hàng License Key</h1>
       <div class="sub">Mua key VIP bằng số dư ví hoặc chuyển sang Get Key miễn phí.</div>
@@ -186,7 +195,6 @@
       <div class="grid" id="shopGrid"></div>
     </section>
 
-    <!-- GET KEY -->
     <section id="tab-getkey" class="hidden">
       <h1>Get Key</h1>
       <div class="sub">Hoàn thành nhiệm vụ Link4M để nhận key miễn phí.</div>
@@ -200,7 +208,6 @@
       <div class="grid" id="keyGrid"></div>
     </section>
 
-    <!-- KHO KEY -->
     <section id="tab-keys" class="hidden">
       <div class="sec-head">
         <div>
@@ -222,7 +229,10 @@
     <div id="statusBar" class="status-bar"></div>
   </main>
 
-  <div class="toast"><b>GIA NHẬP CỘNG ĐỒNG</b><div class="sub">Nhận Giftcode &amp; Hỗ trợ 24/7</div></div>
+  <a class="toast" href="https://discord.com/channels/1586010613065326634" target="_blank" rel="noopener noreferrer">
+    <span class="dc-slot"></span>
+    <div><b>Nhóm Discord</b><div class="sub">Nhận Giftcode &amp; Hỗ trợ 24/7</div></div>
+  </a>
 
   <script>
     const WORKER_URL = "https://sseolacha.suongdodz.workers.dev";
@@ -237,6 +247,9 @@
     const VIP_ITEMS = [
       { id: "aimkill-pvt", name: "AIMKILL PVT", cat: "Game Mod", desc: "Phiên bản hỗ trợ ổn định nhất 2026, chống ban tuyệt đối...", ver: "v1.0", os: "Windows, Android", price: 30000, stock: 0, img: "https://placehold.co/640x360/111827/f87171?text=SOLD+OUT+-+AIMKILL+PVT" }
     ];
+
+    const iconHtml = document.getElementById("discord-icon-tpl").innerHTML;
+    document.querySelectorAll(".dc-slot").forEach(el => (el.innerHTML = iconHtml));
 
     const statusBar = document.getElementById("statusBar");
     function setStatus(msg) { statusBar.textContent = msg; }
@@ -423,3 +436,4 @@
   </script>
 </body>
 </html>
+```[cite: 1, 2, 3, 4, 5]
