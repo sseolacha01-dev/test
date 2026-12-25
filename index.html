@@ -6,31 +6,33 @@
   <title>Trang chủ · Aseity</title>
   <style>
     :root {
-      --bg: #070b14; --panel: #0f1626; --card: #131c30; --border: #22304d;
-      --text: #eef4ff; --muted: #8fa1c2; --blue: #3b82f6; --green: #22c55e; --red: #f87171;
+      --bg: #070b14; --panel: #0e1525; --card: #121a2d; --border: #23324f;
+      --text: #eef4ff; --muted: #8fa1c2; --blue: #3b82f6; --indigo: #4f46e5;
+      --green: #22c55e; --red: #f87171;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
     .nav {
-      position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
-      justify-content: space-between; padding: 12px 24px; background: rgba(7,11,20,.9);
-      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 12px;
+      justify-content: space-between; align-items: center; padding: 12px 24px;
+      background: rgba(7,11,20,.93); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
     }
-    .nav-left, .nav-right { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .brand { font-weight: 800; font-size: 17px; color: #fff; text-decoration: none; }
-    .nav a, .chip {
-      color: var(--muted); text-decoration: none; font-size: 13px; padding: 6px 10px;
-      border-radius: 8px; border: 1px solid transparent; background: transparent; cursor: pointer;
+    .nav-left, .nav-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .brand { font-weight: 800; font-size: 16px; color: #fff; cursor: pointer; }
+    .tab-btn, .chip {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      font-size: 13px; padding: 6px 11px; border-radius: 8px; cursor: pointer;
     }
-    .nav a.active, .nav a:hover { color: #fff; background: var(--panel); border-color: var(--border); }
+    .tab-btn.active, .tab-btn:hover { color: #fff; background: #18233a; border-color: var(--border); }
     .chip { background: var(--panel); border-color: var(--border); color: var(--text); }
-    .wrap { max-width: 1140px; margin: 0 auto; padding: 26px 20px 70px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 84px; }
+    .hidden { display: none !important; }
     .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-end; margin-bottom: 18px; }
     h1 { margin: 0; font-size: 28px; }
     .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
     .stats { display: flex; gap: 10px; }
     .stat { padding: 8px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); font-size: 13px; }
-    .dual { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-bottom: 26px; }
+    .dual { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 24px; }
     .banner {
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
       display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
@@ -38,44 +40,55 @@
     .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
     .b-blue { background: rgba(59,130,246,.18); color: #93c5fd; }
     .b-green { background: rgba(34,197,94,.18); color: #86efac; }
-    .banner-foot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
-    .btn {
-      border: 0; border-radius: 9px; padding: 9px 14px; font-weight: 600; font-size: 13px;
-      cursor: pointer; background: var(--blue); color: #fff;
-    }
-    .btn.ghost { background: #1a2640; border: 1px solid var(--border); color: var(--text); }
-    .sec-head { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 14px; }
+    .b-red { background: rgba(248,113,113,.16); color: #fca5a5; }
+    .btn { border: 0; border-radius: 9px; padding: 9px 14px; font-weight: 600; font-size: 13px; cursor: pointer; background: var(--blue); color: #fff; }
+    .btn.indigo { background: var(--indigo); }
+    .btn.ghost { background: #162036; border: 1px solid var(--border); color: var(--text); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 18px 0 12px; }
     .sec-head h2 { margin: 0; font-size: 19px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 14px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
-      display: flex; flex-direction: column;
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .card { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+    .thumb { width: 100%; height: 158px; object-fit: cover; background: #162036; display: block; }
+    .sold-stamp {
+      position: absolute; top: 14px; right: 14px; padding: 4px 10px; border-radius: 6px;
+      font-size: 11px; font-weight: 800; color: #fecaca; background: rgba(185,28,28,.88); border: 1px solid #f87171;
     }
-    .thumb {
-      position: relative; height: 132px; background: linear-gradient(135deg, #1d3557, #0f172a);
-      display: grid; place-items: center; font-weight: 800; letter-spacing: .5px; color: #dbeafe;
-    }
-    .tag {
-      position: absolute; top: 10px; left: 10px; font-size: 11px; font-weight: 700;
-      padding: 4px 8px; border-radius: 7px; background: rgba(7,11,20,.82); color: #fff;
-    }
-    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
     .title { font-weight: 700; font-size: 15px; }
-    .cat { font-size: 12px; color: var(--muted); }
-    .meta { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+    .desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .meta { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; gap: 8px; }
     .free { color: var(--green); font-weight: 700; }
+    .price { color: #38bdf8; font-weight: 700; }
     .out { color: var(--red); font-weight: 700; }
-    .vault { margin-top: 28px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-    .key-item {
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center;
-      padding: 10px 12px; margin-top: 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .input, .select { background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+    .input { flex: 1; min-width: 220px; }
+    .recent-box, .discord-box, .empty-box, .vault-card, .table-wrap {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    }
+    .recent-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+    }
+    .recent-row:last-child { border-bottom: 0; }
+    .masked { font-family: ui-monospace, Consolas, monospace; color: var(--muted); font-size: 13px; }
+    .empty-box { padding: 42px 20px; text-align: center; }
+    .discord-box { margin-top: 18px; padding: 18px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #162036; border: 1px solid var(--border); color: #cbd5e1; }
+    .vault-card { padding: 16px 18px; margin-bottom: 12px; }
+    .key-strip {
+      margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
       font-family: ui-monospace, Consolas, monospace; font-size: 13px;
     }
-    .status { margin-top: 14px; font-size: 13px; color: var(--muted); }
-    .status.ok { color: var(--green); }
-    .status.err { color: var(--red); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .status-bar { margin-top: 14px; font-size: 13px; color: var(--muted); }
     .toast {
-      position: fixed; right: 18px; bottom: 18px; max-width: 340px; padding: 12px 14px;
+      position: fixed; right: 18px; bottom: 18px; z-index: 30; padding: 12px 14px;
       border-radius: 12px; background: var(--panel); border: 1px solid var(--border); font-size: 13px;
     }
   </style>
@@ -83,202 +96,328 @@
 <body>
   <nav class="nav">
     <div class="nav-left">
-      <a class="brand" href="#top">Aseity</a>
-      <a class="active" href="#top">Trang chủ</a>
-      <a href="#products">Cửa hàng</a>
-      <a href="#products">Get Key</a>
-      <a href="#vault">Kho key</a>
+      <span class="brand" onclick="switchTab('home')">Aseity</span>
+      <button class="tab-btn active" data-tab="home">Trang chủ</button>
+      <button class="tab-btn" data-tab="shop">Cửa hàng</button>
+      <button class="tab-btn" data-tab="getkey">Get Key</button>
+      <button class="tab-btn" data-tab="keys">Kho key</button>
     </div>
     <div class="nav-right">
-      <span class="chip">Discord · 24/7</span>
-      <span class="chip">Ví: 0 đ</span>
-      <span class="chip" id="vaultCountChip">Kho key: 0</span>
+      <span class="chip">● Discord</span>
+      <span class="chip">0 đ +</span>
+      <span class="chip" id="navUser">sseokingpc · 0 key</span>
     </div>
   </nav>
 
-  <main class="wrap" id="top">
-    <div class="hero-top">
-      <div>
-        <h1>Chào bạn, sseokingpc</h1>
-        <div class="sub">Chọn sản phẩm bên dưới để vượt Link4M và nhận key tự động</div>
-      </div>
-      <div class="stats">
-        <div class="stat">Ví: <b>0 đ</b></div>
-        <div class="stat" id="vaultStat">Kho key: <b>0</b></div>
-      </div>
-    </div>
-
-    <section class="dual">
-      <div class="banner">
+  <main class="wrap">
+    <!-- TRANG CHỦ -->
+    <section id="tab-home">
+      <div class="hero-top">
         <div>
-          <b>Cửa hàng VIP</b> <span class="badge b-blue">VietQR 24/7</span>
-          <div class="sub">Thanh toán bằng số dư ví, nhận License Key kích hoạt ngay</div>
+          <h1>Chào buổi tối, sseokingpc</h1>
+          <div class="sub">Thứ Sáu, 25/12/2026</div>
         </div>
-        <div class="banner-foot">
-          <span>1 sản phẩm</span>
-          <button class="btn ghost" type="button" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Mở Cửa hàng →</button>
-        </div>
-      </div>
-      <div class="banner">
-        <div>
-          <b>Get Key Miễn Phí</b> <span class="badge b-green">Free 100%</span>
-          <div class="sub">Hoàn thành nhiệm vụ nhanh để mở khóa và nhận key miễn phí</div>
-        </div>
-        <div class="banner-foot">
-          <span>6 sản phẩm</span>
-          <button class="btn" type="button" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Chọn nhiệm vụ →</button>
+        <div class="stats">
+          <div class="stat">Ví: <b>0 đ</b></div>
+          <div class="stat" id="homeKeyStat">Kho key: <b>0</b></div>
         </div>
       </div>
-    </section>
 
-    <section id="products">
+      <div class="dual">
+        <div class="banner">
+          <div>
+            <b>Cửa hàng VIP</b> <span class="badge b-blue">VietQR 24/7</span>
+            <div class="sub">Thanh toán bằng số dư ví, nhận License Key kích hoạt ngay</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="sub">1 sản phẩm</span>
+            <button class="btn ghost" onclick="switchTab('shop')">Mở Cửa hàng →</button>
+          </div>
+        </div>
+        <div class="banner">
+          <div>
+            <b>Get Key Miễn Phí</b> <span class="badge b-green">Free 100%</span>
+            <div class="sub">Hoàn thành nhiệm vụ nhanh để mở khóa và nhận key miễn phí</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="sub">6 sản phẩm</span>
+            <button class="btn" onclick="switchTab('getkey')">Chọn nhiệm vụ →</button>
+          </div>
+        </div>
+      </div>
+
       <div class="sec-head">
         <h2>Sản phẩm nổi bật <span class="badge b-green">Get Key</span></h2>
-        <span class="sub">Bấm Get Key để tạo link Link4M</span>
+        <button class="btn ghost" onclick="switchTab('getkey')">Xem tất cả →</button>
       </div>
-      <div class="grid" id="productGrid"></div>
+      <div class="grid" id="homeGrid"></div>
+
+      <div class="sec-head">
+        <h2>Key gần đây</h2>
+        <button class="btn ghost" onclick="switchTab('keys')">Kho key của tôi →</button>
+      </div>
+      <div id="recentContainer"></div>
+
+      <div class="discord-box">
+        <div>
+          <b>Tham gia Cộng đồng Discord Aseity</b> <span class="badge b-green">● Đang hoạt động 24/7</span>
+          <div class="pills">
+            <span class="pill">Nhận Giftcode &amp; Event Key Free</span>
+            <span class="pill">Thông báo Update Mod sớm nhất</span>
+            <span class="pill">Hỗ trợ cài đặt &amp; bảo hành 1-1</span>
+          </div>
+        </div>
+        <button class="btn indigo" onclick="switchTab('getkey')">Vào Server Discord ngay ↗</button>
+      </div>
     </section>
 
-    <section class="vault" id="vault">
-      <div class="sec-head">
-        <h2>Key gần đây · Kho key của tôi</h2>
-        <button class="btn ghost" type="button" id="clearVaultBtn">Xóa lịch sử</button>
+    <!-- CỬA HÀNG VIP -->
+    <section id="tab-shop" class="hidden">
+      <h1>Cửa hàng License Key</h1>
+      <div class="sub">Mua key VIP bằng số dư ví hoặc chuyển sang Get Key miễn phí.</div>
+      <div class="toolbar" style="margin-top:14px;">
+        <input id="shopSearch" class="input" type="search" placeholder="Tìm sản phẩm, game, tool..." />
+        <select id="shopSort" class="select">
+          <option value="featured">Nổi bật</option>
+          <option value="price-asc">Giá tăng dần</option>
+        </select>
+        <label class="chip"><input id="shopInStock" type="checkbox" /> Còn hàng</label>
       </div>
-      <div id="vaultList" class="sub">Bạn chưa có Key nào trong phiên này.</div>
-      <div id="status" class="status"></div>
+      <div class="grid" id="shopGrid"></div>
     </section>
+
+    <!-- GET KEY -->
+    <section id="tab-getkey" class="hidden">
+      <h1>Get Key</h1>
+      <div class="sub">Hoàn thành nhiệm vụ Link4M để nhận key miễn phí.</div>
+      <div class="toolbar" style="margin-top:14px;">
+        <input id="keySearch" class="input" type="search" placeholder="Tìm sản phẩm..." />
+        <select id="keyCat" class="select">
+          <option value="all">Tất cả danh mục</option>
+          <option value="Game Mod">Game Mod</option>
+        </select>
+      </div>
+      <div class="grid" id="keyGrid"></div>
+    </section>
+
+    <!-- KHO KEY -->
+    <section id="tab-keys" class="hidden">
+      <div class="sec-head">
+        <div>
+          <h1>Kho key</h1>
+          <div class="sub">Key đã nhận và lịch sử biến động số dư.</div>
+        </div>
+        <button class="btn ghost" id="clearKeysBtn">Xóa lịch sử</button>
+      </div>
+      <div id="vaultCards"></div>
+      <div class="sec-head"><h2>Lịch sử số dư</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Thời gian</th><th>Lý do</th><th>Biến động</th><th>Số dư sau</th><th>Ghi chú</th></tr></thead>
+          <tbody><tr><td colspan="5" style="text-align:center;color:var(--muted);">Chưa có biến động số dư nào được ghi nhận.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="statusBar" class="status-bar"></div>
   </main>
 
   <div class="toast"><b>GIA NHẬP CỘNG ĐỒNG</b><div class="sub">Nhận Giftcode &amp; Hỗ trợ 24/7</div></div>
 
   <script>
     const WORKER_URL = "https://sseolacha.suongdodz.workers.dev";
-    const PRODUCTS = [
-      { id: "aimkill-sex-safe", name: "AIMKILL SEX SAFE", cat: "Game Mod", price: "Miễn phí", stock: "Còn 31 key", vip: false },
-      { id: "aimkill-glml", name: "AIMKILL GLML", cat: "Game Mod", price: "Miễn phí", stock: "Còn 7 key", vip: false },
-      { id: "aimku-ko-ep-ep", name: "Aimku Ko Ép Ép", cat: "Game Mod", price: "Miễn phí", stock: "Còn 16 key", vip: false },
-      { id: "bypass-aseity", name: "Bypass Aseity", cat: "Game Mod", price: "Miễn phí", stock: "Còn 23 key", vip: false },
-      { id: "aimbot-silent", name: "AimBot + Silent", cat: "Game Mod", price: "Miễn phí", stock: "Còn 21 key", vip: false },
-      { id: "brmod-fix-crash", name: "BrMod fix crash", cat: "Game Mod", price: "Miễn phí", stock: "Còn 10 key", vip: false },
-      { id: "aimkill-pvt", name: "AIMKILL PVT", cat: "Game Mod", price: "Từ 30.000 đ", stock: "Hết hàng", vip: true }
+    const FREE_ITEMS = [
+      { id: "aimkill-sex-safe", name: "AIMKILL SEX SAFE", cat: "Game Mod", keys: 31, os: "Windows", img: "https://placehold.co/640x360/0f172a/93c5fd?text=AIMKILL+SEX+SAFE" },
+      { id: "aimkill-glml", name: "AIMKILL GLML", cat: "Game Mod", keys: 7, os: "Windows", img: "https://placehold.co/640x360/1e1b4b/c4b5fd?text=AIMKILL+GLML" },
+      { id: "aimku-ko-ep-ep", name: "Aimku Ko Ép Ép", cat: "Game Mod", keys: 16, os: "Windows", img: "https://placehold.co/640x360/0f172a/86efac?text=Aimku+Ko+Ep+Ep" },
+      { id: "bypass-aseity", name: "Bypass Aseity", cat: "Game Mod", keys: 23, os: "Windows", img: "https://placehold.co/640x360/172554/bfdbfe?text=Bypass+Aseity" },
+      { id: "aimbot-silent", name: "AimBot + Silent", cat: "Game Mod", keys: 21, os: "Windows", img: "https://placehold.co/640x360/1e293b/fde68a?text=AimBot+%2B+Silent" },
+      { id: "brmod-fix-crash", name: "BrMod fix crash (fix all error )", cat: "Game Mod", keys: 10, os: "Windows", img: "https://placehold.co/640x360/0f172a/f87171?text=BrMod+fix+crash" }
+    ];
+    const VIP_ITEMS = [
+      { id: "aimkill-pvt", name: "AIMKILL PVT", cat: "Game Mod", desc: "Phiên bản hỗ trợ ổn định nhất 2026, chống ban tuyệt đối...", ver: "v1.0", os: "Windows, Android", price: 30000, stock: 0, img: "https://placehold.co/640x360/111827/f87171?text=SOLD+OUT+-+AIMKILL+PVT" }
     ];
 
-    const grid = document.getElementById("productGrid");
-    const statusEl = document.getElementById("status");
-    const vaultList = document.getElementById("vaultList");
+    const statusBar = document.getElementById("statusBar");
+    function setStatus(msg) { statusBar.textContent = msg; }
 
-    function setStatus(msg, type = "") {
-      statusEl.textContent = msg;
-      statusEl.className = "status" + (type ? " " + type : "");
+    function switchTab(tab) {
+      ["home", "shop", "getkey", "keys"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
 
     function getVault() {
-      try { return JSON.parse(localStorage.getItem("sf_vault") || "[]"); } catch { return []; }
+      try { return JSON.parse(localStorage.getItem("aseity_keys") || "[]"); } catch { return []; }
+    }
+    function maskKey(k) {
+      if (!k || k.length < 8) return k || "";
+      return k.slice(0, 8) + "••••" + k.slice(-4);
+    }
+    function copyKey(k) {
+      navigator.clipboard.writeText(k);
+      setStatus("Đã sao chép key: " + k);
     }
 
     function renderVault() {
-      const items = getVault();
-      document.getElementById("vaultCountChip").textContent = `Kho key: ${items.length}`;
-      document.getElementById("vaultStat").innerHTML = `Kho key: <b>${items.length}</b>`;
-      if (!items.length) {
-        vaultList.className = "sub";
-        vaultList.textContent = "Bạn chưa có Key nào trong phiên này.";
-        return;
+      const list = getVault();
+      document.getElementById("navUser").textContent = `sseokingpc · ${list.length} key`;
+      document.getElementById("homeKeyStat").innerHTML = `Kho key: <b>${list.length}</b>`;
+
+      const recentEl = document.getElementById("recentContainer");
+      if (!list.length) {
+        recentEl.innerHTML = `<div class="empty-box"><b>Bạn chưa có License Key nào</b><div class="sub" style="margin-bottom:14px;">Mở Cửa hàng để mua key, hoặc vào Get Key để nhận key miễn phí.</div><button class="btn ghost" onclick="switchTab('getkey')">Get Key</button> <button class="btn" onclick="switchTab('shop')">Mở Cửa hàng</button></div>`;
+      } else {
+        recentEl.innerHTML = `<div class="recent-box">` + list.slice(0, 5).map(x => `
+          <div class="recent-row">
+            <div><b>${x.name}</b> <span class="badge b-blue">Mua đứt · 0 đ</span><div class="sub">${x.time}</div></div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="masked">${maskKey(x.key)}</span>
+              <button class="btn ghost" onclick="copyKey('${x.key}')">Copy</button>
+            </div>
+          </div>
+        `).join("") + `</div>`;
       }
-      vaultList.className = "";
-      vaultList.innerHTML = items.map(it => `
-        <div class="key-item">
-          <div><b>${it.name}</b> · <span>${it.key}</span></div>
-          <button class="btn ghost" type="button" onclick="navigator.clipboard.writeText('${it.key}')">Copy</button>
-        </div>
-      `).join("");
+
+      const cardsEl = document.getElementById("vaultCards");
+      if (!list.length) {
+        cardsEl.innerHTML = `<div class="empty-box">Chưa có key nào trong kho.</div>`;
+      } else {
+        cardsEl.innerHTML = list.map(x => `
+          <div class="vault-card">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <div><b>${x.name}</b> <span class="badge b-blue">Mua đứt (0 đ)</span></div>
+              <span class="sub">Thời gian nhận: ${x.time} • Kênh: Website</span>
+            </div>
+            <div class="key-strip">
+              <div><span class="badge b-green">Sẵn sàng dùng</span> &nbsp;<b>${x.key}</b></div>
+              <button class="btn" onclick="copyKey('${x.key}')">Sao chép Key</button>
+            </div>
+          </div>
+        `).join("");
+      }
     }
 
-    async function startGetKey(prod, btn) {
+    async function startGetKey(item, btn) {
       btn.disabled = true;
-      setStatus(`Đang tạo link Link4M cho ${prod.name}...`);
+      setStatus(`Đang tạo link Link4M cho ${item.name}...`);
       try {
         const res = await fetch(`${WORKER_URL}/create`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ item: prod.id })
+          body: JSON.stringify({ item: item.id })
         });
         const data = await res.json();
-        if (!res.ok || !data.ok || !data.shortUrl) {
-          throw new Error(data.error || "Không tạo được link Link4M");
-        }
-        sessionStorage.setItem("sf_pending", JSON.stringify({ id: prod.id, name: prod.name }));
+        if (!res.ok || !data.ok || !data.shortUrl) throw new Error(data.error || "Không tạo được link");
+        sessionStorage.setItem("aseity_pending", JSON.stringify({ id: item.id, name: item.name }));
         window.location.href = data.shortUrl;
-      } catch (err) {
+      } catch (e) {
         btn.disabled = false;
-        setStatus(err.message || "Lỗi tạo link", "err");
+        setStatus(e.message || "Lỗi tạo link");
       }
     }
 
-    async function verifyReturn() {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("verified") !== "1") return;
-      const pending = JSON.parse(sessionStorage.getItem("sf_pending") || "{}");
-      const itemId = params.get("item") || pending.id || "bypass-aseity";
-      const found = PRODUCTS.find(p => p.id === itemId);
+    function makeFreeCard(item) {
+      const el = document.createElement("article");
+      el.className = "card";
+      el.innerHTML = `
+        <img class="thumb" src="${item.img}" alt="${item.name}" />
+        <div class="card-body">
+          <div class="title">${item.name}</div>
+          <div class="desc">${item.cat} · ${item.os}</div>
+          <div class="meta">
+            <span class="free">Miễn phí · Còn ${item.keys} key</span>
+            <button class="btn" type="button">Get Key</button>
+          </div>
+        </div>`;
+      el.querySelector("button").addEventListener("click", (e) => startGetKey(item, e.currentTarget));
+      return el;
+    }
 
-      setStatus("Đang xác thực chữ ký từ Worker...");
+    function renderGrids() {
+      const homeGrid = document.getElementById("homeGrid");
+      homeGrid.innerHTML = "";
+      FREE_ITEMS.slice(0, 4).forEach(it => homeGrid.appendChild(makeFreeCard(it)));
+
+      const qKey = document.getElementById("keySearch").value.trim().toLowerCase();
+      const catKey = document.getElementById("keyCat").value;
+      const keyGrid = document.getElementById("keyGrid");
+      keyGrid.innerHTML = "";
+      FREE_ITEMS.filter(x => (!qKey || x.name.toLowerCase().includes(qKey)) && (catKey === "all" || x.cat === catKey))
+        .forEach(it => keyGrid.appendChild(makeFreeCard(it)));
+
+      const qShop = document.getElementById("shopSearch").value.trim().toLowerCase();
+      const onlyStock = document.getElementById("shopInStock").checked;
+      const shopGrid = document.getElementById("shopGrid");
+      shopGrid.innerHTML = "";
+      VIP_ITEMS.filter(x => (!qShop || x.name.toLowerCase().includes(qShop)) && (!onlyStock || x.stock > 0))
+        .forEach(it => {
+          const el = document.createElement("article");
+          el.className = "card";
+          el.innerHTML = `
+            <span class="sold-stamp">SOLD OUT</span>
+            <img class="thumb" src="${it.img}" alt="${it.name}" />
+            <div class="card-body">
+              <div><span class="badge b-blue">${it.cat}</span> <span class="badge b-red">● Tạm hết key</span></div>
+              <div class="title">${it.name}</div>
+              <div class="desc">${it.desc}</div>
+              <div class="desc">${it.ver} · ${it.os}</div>
+              <div class="meta">
+                <span>Giá bán:</span>
+                <span class="price">${it.price.toLocaleString("vi-VN")} đ</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:8px;">
+                <button class="btn ghost" onclick="setStatus('Chưa gắn link tệp cho ${it.name}.')">Tệp file</button>
+                <button class="btn" disabled>Hết hàng</button>
+              </div>
+            </div>`;
+          shopGrid.appendChild(el);
+        });
+    }
+
+    async function verifyReturn() {
+      const p = new URLSearchParams(location.search);
+      if (p.get("verified") !== "1") return;
+      const pending = JSON.parse(sessionStorage.getItem("aseity_pending") || "{}");
+      const itemId = p.get("item") || pending.id || "bypass-aseity";
+      const found = FREE_ITEMS.find(x => x.id === itemId);
+      setStatus("Đang xác thực key...");
       try {
         const res = await fetch(`${WORKER_URL}/verify`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            item: itemId,
-            state: params.get("state"),
-            exp: params.get("exp"),
-            sig: params.get("sig")
-          })
+          body: JSON.stringify({ item: itemId, state: p.get("state"), exp: p.get("exp"), sig: p.get("sig") })
         });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || "Xác thực thất bại");
-
-        const vault = getVault();
-        vault.unshift({ id: itemId, name: (found && found.name) || pending.name || itemId, key: data.key });
-        localStorage.setItem("sf_vault", JSON.stringify(vault.slice(0, 20)));
-        history.replaceState({}, "", window.location.pathname);
+        const now = new Date().toLocaleString("vi-VN");
+        const list = getVault();
+        list.unshift({ name: (found && found.name) || pending.name || itemId, key: data.key, time: now });
+        localStorage.setItem("aseity_keys", JSON.stringify(list.slice(0, 30)));
+        history.replaceState({}, "", location.pathname);
         renderVault();
-        setStatus(`Đã nhận key cho ${found ? found.name : itemId}: ${data.key}`, "ok");
-      } catch (err) {
-        setStatus(err.message || "Xác thực thất bại", "err");
+        switchTab("keys");
+        setStatus("Đã nhận key mới: " + data.key);
+      } catch (e) {
+        setStatus(e.message || "Xác thực lỗi");
       }
     }
 
-    PRODUCTS.forEach(prod => {
-      const card = document.createElement("article");
-      card.className = "card";
-      card.innerHTML = `
-        <div class="thumb">
-          <span class="tag">${prod.vip ? "VIP Shop" : "Get Key"}</span>
-          <span>${prod.name}</span>
-        </div>
-        <div class="card-body">
-          <div class="title">${prod.name}</div>
-          <div class="cat">${prod.cat}</div>
-          <div class="meta">
-            <span class="${prod.vip ? "out" : "free"}">${prod.price} · ${prod.stock}</span>
-            <button class="btn ${prod.vip ? "ghost" : ""}" type="button">${prod.vip ? "Hết hàng" : "Get Key"}</button>
-          </div>
-        </div>
-      `;
-      const btn = card.querySelector("button");
-      if (prod.vip) {
-        btn.disabled = true;
-      } else {
-        btn.addEventListener("click", () => startGetKey(prod, btn));
-      }
-      grid.appendChild(card);
+    ["keySearch", "keyCat", "shopSearch", "shopInStock", "shopSort"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderGrids);
+      document.getElementById(id).addEventListener("change", renderGrids);
     });
-
-    document.getElementById("clearVaultBtn").addEventListener("click", () => {
-      localStorage.removeItem("sf_vault");
+    document.getElementById("clearKeysBtn").addEventListener("click", () => {
+      localStorage.removeItem("aseity_keys");
       renderVault();
     });
 
+    renderGrids();
     renderVault();
     verifyReturn();
   </script>
