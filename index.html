@@ -3,36 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trang chủ · Aseity</title>
+  <title>Trang chủ · SSEO</title>
   <style>
     :root {
       --bg: #070b14; --panel: #0e1525; --card: #121a2d; --border: #23324f;
       --text: #eef4ff; --muted: #8fa1c2; --blue: #3b82f6; --indigo: #4f46e5;
-      --green: #22c55e; --red: #f87171; --discord: #5865f2;
+      --green: #22c55e; --red: #f87171; --amber: #fbbf24; --discord: #5865f2;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
     .nav {
       position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 12px;
       justify-content: space-between; align-items: center; padding: 12px 24px;
-      background: rgba(7,11,20,.93); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+      background: rgba(7,11,20,.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
     }
     .nav-left, .nav-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .brand { font-weight: 800; font-size: 16px; color: #fff; cursor: pointer; }
     .tab-btn, .chip {
       border: 1px solid transparent; background: transparent; color: var(--muted);
       font-size: 13px; padding: 6px 11px; border-radius: 8px; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
     }
     .tab-btn.active, .tab-btn:hover { color: #fff; background: #18233a; border-color: var(--border); }
     .chip { background: var(--panel); border-color: var(--border); color: var(--text); }
-    .discord-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: #fff; }
+    .chip:hover { border-color: var(--blue); color: #fff; }
     .discord-link svg { width: 16px; height: 16px; flex: 0 0 auto; fill: var(--discord); }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 92px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 96px; }
     .hidden { display: none !important; }
     .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-end; margin-bottom: 18px; }
     h1 { margin: 0; font-size: 28px; }
     .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
-    .stats { display: flex; gap: 10px; }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; }
     .stat { padding: 8px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); font-size: 13px; }
     .dual { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 24px; }
     .banner {
@@ -43,6 +44,7 @@
     .b-blue { background: rgba(59,130,246,.18); color: #93c5fd; }
     .b-green { background: rgba(34,197,94,.18); color: #86efac; }
     .b-red { background: rgba(248,113,113,.16); color: #fca5a5; }
+    .b-amber { background: rgba(251,191,36,.16); color: #fde68a; }
     .btn { border: 0; border-radius: 9px; padding: 9px 14px; font-weight: 600; font-size: 13px; cursor: pointer; background: var(--blue); color: #fff; }
     .btn.indigo { background: var(--indigo); }
     .btn.ghost { background: #162036; border: 1px solid var(--border); color: var(--text); }
@@ -87,13 +89,27 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; }
     th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
-    .status-bar { margin-top: 14px; font-size: 13px; color: var(--muted); }
+    .status-bar {
+      margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+      background: var(--panel); border: 1px solid var(--border); font-size: 13px; color: var(--muted);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .status-bar.err { border-color: rgba(248,113,113,.5); color: #fca5a5; }
+    .status-bar.ok { border-color: rgba(34,197,94,.5); color: #86efac; }
     .toast {
       position: fixed; right: 18px; bottom: 18px; z-index: 30; padding: 12px 14px;
       border-radius: 12px; background: var(--panel); border: 1px solid var(--border); font-size: 13px;
       display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text);
     }
     .toast svg { width: 20px; height: 20px; flex: 0 0 auto; fill: var(--discord); }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(3,6,14,.76);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    }
   </style>
 </head>
 <body>
@@ -103,7 +119,7 @@
 
   <nav class="nav">
     <div class="nav-left">
-      <span class="brand" onclick="switchTab('home')">Aseity</span>
+      <span class="brand" onclick="switchTab('home')">SSEO</span>
       <button class="tab-btn active" data-tab="home">Trang chủ</button>
       <button class="tab-btn" data-tab="shop">Cửa hàng</button>
       <button class="tab-btn" data-tab="getkey">Get Key</button>
@@ -114,7 +130,8 @@
         <span class="dc-slot"></span><span>Nhóm Discord</span>
       </a>
       <span class="chip">0 đ +</span>
-      <span class="chip" id="navUser">sseokingpc · 0 key</span>
+      <button class="chip" id="navUser" type="button" title="Xem danh sách key đã get">sseokingpc · 0 key</button>
+      <button class="chip" id="openAuthBtn" type="button">Đổi tên</button>
     </div>
   </nav>
 
@@ -122,8 +139,8 @@
     <section id="tab-home">
       <div class="hero-top">
         <div>
-          <h1>Chào buổi tối, sseokingpc</h1>
-          <div class="sub">Thứ Sáu, 25/12/2026</div>
+          <h1 id="greetingTitle">Chào buổi tối, sseokingpc</h1>
+          <div class="sub" id="dateSub"></div>
         </div>
         <div class="stats">
           <div class="stat">Ví: <b>0 đ</b></div>
@@ -168,7 +185,7 @@
 
       <div class="discord-box">
         <div>
-          <b>Tham gia Cộng đồng Discord Aseity</b> <span class="badge b-green">● Đang hoạt động 24/7</span>
+          <b>Tham gia Cộng đồng Discord SSEO</b> <span class="badge b-green">● Đang hoạt động 24/7</span>
           <div class="pills">
             <span class="pill">Nhận Giftcode &amp; Event Key Free</span>
             <span class="pill">Thông báo Update Mod sớm nhất</span>
@@ -226,7 +243,10 @@
       </div>
     </section>
 
-    <div id="statusBar" class="status-bar"></div>
+    <div id="statusBar" class="status-bar">
+      <span id="statusText">Sẵn sàng.</span>
+      <span id="statusExtra"></span>
+    </div>
   </main>
 
   <a class="toast" href="https://discord.com/channels/1586010613065326634" target="_blank" rel="noopener noreferrer">
@@ -234,13 +254,51 @@
     <div><b>Nhóm Discord</b><div class="sub">Nhận Giftcode &amp; Hỗ trợ 24/7</div></div>
   </a>
 
+  <!-- Modal Chống Bot -->
+  <div class="modal-backdrop hidden" id="botModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div>
+        <b>Xác minh chống bot</b> <span class="badge b-amber">Bảo vệ luồng</span>
+        <div class="sub" id="botTargetText">Chuẩn bị tạo link cho sản phẩm...</div>
+      </div>
+      <label class="chip" style="justify-content:flex-start;">
+        <input type="checkbox" id="botHumanCheck" /> Tôi là người dùng thật (tắt AdBlock/VPN nếu dùng Link4M)
+      </label>
+      <div>
+        <div class="sub" id="botQuestion">Phép tính: ...</div>
+        <input id="botAnswerInput" class="input" style="width:100%;margin-top:6px;" type="text" autocomplete="off" placeholder="Nhập kết quả" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn ghost" type="button" id="botCancelBtn">Hủy</button>
+        <button class="btn" type="button" id="botSubmitBtn">Tiếp tục Get Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Đổi tên tài khoản -->
+  <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <b>Tên hiển thị tài khoản</b>
+      <div class="sub">Lưu cục bộ để đồng bộ lời chào và badge trên thanh điều hướng.</div>
+      <input id="authNameInput" class="input" type="text" maxlength="32" placeholder="Nhập tên khi đăng ký..." />
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn ghost" type="button" id="authCancelBtn">Đóng</button>
+        <button class="btn" type="button" id="authSaveBtn">Lưu tên</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const WORKER_URL = "https://sseolacha.suongdodz.workers.dev";
+    const USER_KEY = "sseo_user";
+    const VAULT_KEY = "sseo_keys";
+    const PENDING_KEY = "sseo_pending";
+
     const FREE_ITEMS = [
       { id: "aimkill-sex-safe", name: "AIMKILL SEX SAFE", cat: "Game Mod", keys: 31, os: "Windows", img: "https://placehold.co/640x360/0f172a/93c5fd?text=AIMKILL+SEX+SAFE" },
       { id: "aimkill-glml", name: "AIMKILL GLML", cat: "Game Mod", keys: 7, os: "Windows", img: "https://placehold.co/640x360/1e1b4b/c4b5fd?text=AIMKILL+GLML" },
       { id: "aimku-ko-ep-ep", name: "Aimku Ko Ép Ép", cat: "Game Mod", keys: 16, os: "Windows", img: "https://placehold.co/640x360/0f172a/86efac?text=Aimku+Ko+Ep+Ep" },
-      { id: "bypass-aseity", name: "Bypass Aseity", cat: "Game Mod", keys: 23, os: "Windows", img: "https://placehold.co/640x360/172554/bfdbfe?text=Bypass+Aseity" },
+      { id: "bypass-sseo", name: "Bypass SSEO", cat: "Game Mod", keys: 23, os: "Windows", img: "https://placehold.co/640x360/172554/bfdbfe?text=Bypass+SSEO" },
       { id: "aimbot-silent", name: "AimBot + Silent", cat: "Game Mod", keys: 21, os: "Windows", img: "https://placehold.co/640x360/1e293b/fde68a?text=AimBot+%2B+Silent" },
       { id: "brmod-fix-crash", name: "BrMod fix crash (fix all error )", cat: "Game Mod", keys: 10, os: "Windows", img: "https://placehold.co/640x360/0f172a/f87171?text=BrMod+fix+crash" }
     ];
@@ -252,7 +310,33 @@
     document.querySelectorAll(".dc-slot").forEach(el => (el.innerHTML = iconHtml));
 
     const statusBar = document.getElementById("statusBar");
-    function setStatus(msg) { statusBar.textContent = msg; }
+    const statusText = document.getElementById("statusText");
+    const statusExtra = document.getElementById("statusExtra");
+    function setStatus(msg, type = "", linkUrl = "") {
+      statusText.textContent = msg;
+      statusBar.className = "status-bar" + (type ? " " + type : "");
+      statusExtra.innerHTML = linkUrl
+        ? `<a class="btn ghost" href="${linkUrl}" target="_blank" rel="noopener noreferrer">Mở link dự phòng ↗</a>`
+        : "";
+    }
+
+    function getUserName() {
+      try {
+        const raw = localStorage.getItem(USER_KEY);
+        if (!raw) return "sseokingpc";
+        const parsed = JSON.parse(raw);
+        return (parsed && (parsed.displayName || parsed.username)) || String(raw);
+      } catch { return "sseokingpc"; }
+    }
+    function greetingPrefix() {
+      const h = new Date().getHours();
+      if (h < 12) return "Chào buổi sáng";
+      if (h < 18) return "Chào buổi chiều";
+      return "Chào buổi tối";
+    }
+    document.getElementById("dateSub").textContent = new Date().toLocaleDateString("vi-VN", {
+      weekday: "long", day: "2-digit", month: "2-digit", year: "numeric"
+    });
 
     function switchTab(tab) {
       ["home", "shop", "getkey", "keys"].forEach(t => {
@@ -266,20 +350,22 @@
     document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
 
     function getVault() {
-      try { return JSON.parse(localStorage.getItem("aseity_keys") || "[]"); } catch { return []; }
+      try { return JSON.parse(localStorage.getItem(VAULT_KEY) || "[]"); } catch { return []; }
     }
     function maskKey(k) {
       if (!k || k.length < 8) return k || "";
       return k.slice(0, 8) + "••••" + k.slice(-4);
     }
     function copyKey(k) {
-      navigator.clipboard.writeText(k);
-      setStatus("Đã sao chép key: " + k);
+      navigator.clipboard?.writeText(k);
+      setStatus("Đã sao chép key: " + k, "ok");
     }
 
     function renderVault() {
       const list = getVault();
-      document.getElementById("navUser").textContent = `sseokingpc · ${list.length} key`;
+      const user = getUserName();
+      document.getElementById("greetingTitle").textContent = `${greetingPrefix()}, ${user}`;
+      document.getElementById("navUser").textContent = `${user} · ${list.length} key`;
       document.getElementById("homeKeyStat").innerHTML = `Kho key: <b>${list.length}</b>`;
 
       const recentEl = document.getElementById("recentContainer");
@@ -316,6 +402,48 @@
       }
     }
 
+    // Chống bot modal
+    let pendingBotAction = null;
+    let currentMathAnswer = "";
+    function openBotModal(item, btn) {
+      const cdKey = `sseo_cd_${item.id}`;
+      const until = Number(sessionStorage.getItem(cdKey) || 0);
+      if (Date.now() < until) {
+        return setStatus(`Vui lòng đợi ${Math.ceil((until - Date.now()) / 1000)}s trước khi tạo link mới.`, "err");
+      }
+      if (navigator.webdriver) {
+        return setStatus("Chặn tự động hóa (webdriver).", "err");
+      }
+      const a = Math.floor(Math.random() * 8) + 2;
+      const b = Math.floor(Math.random() * 8) + 1;
+      currentMathAnswer = String(a + b);
+      document.getElementById("botTargetText").textContent = `Sản phẩm: ${item.name}`;
+      document.getElementById("botQuestion").textContent = `Chống bot: ${a} + ${b} = ?`;
+      document.getElementById("botHumanCheck").checked = false;
+      document.getElementById("botAnswerInput").value = "";
+      pendingBotAction = { item, btn, cdKey };
+      document.getElementById("botModal").classList.remove("hidden");
+    }
+
+    document.getElementById("botCancelBtn").addEventListener("click", () => {
+      pendingBotAction = null;
+      document.getElementById("botModal").classList.add("hidden");
+    });
+
+    document.getElementById("botSubmitBtn").addEventListener("click", async () => {
+      if (!pendingBotAction) return;
+      const checked = document.getElementById("botHumanCheck").checked;
+      const ans = document.getElementById("botAnswerInput").value.trim();
+      if (!checked) return setStatus("Hãy tick xác nhận người dùng thật trước.", "err");
+      if (ans !== currentMathAnswer) return setStatus("Sai kết quả chống bot, thử lại.", "err");
+
+      const { item, btn, cdKey } = pendingBotAction;
+      pendingBotAction = null;
+      document.getElementById("botModal").classList.add("hidden");
+      sessionStorage.setItem(cdKey, String(Date.now() + 20000));
+      await startGetKey(item, btn);
+    });
+
     async function startGetKey(item, btn) {
       btn.disabled = true;
       setStatus(`Đang tạo link Link4M cho ${item.name}...`);
@@ -326,12 +454,21 @@
           body: JSON.stringify({ item: item.id })
         });
         const data = await res.json();
-        if (!res.ok || !data.ok || !data.shortUrl) throw new Error(data.error || "Không tạo được link");
-        sessionStorage.setItem("aseity_pending", JSON.stringify({ id: item.id, name: item.name }));
+        if (!res.ok || !data.ok || !data.shortUrl) {
+          throw new Error(data.error || "Worker /create không trả shortUrl hợp lệ");
+        }
+        sessionStorage.setItem(PENDING_KEY, JSON.stringify({ id: item.id, name: item.name, shortUrl: data.shortUrl }));
+        // Nếu link4m.org kẹt captcha / không tăng view, người dùng vẫn có link dự phòng trong statusBar
+        setStatus(`Đã tạo link cho ${item.name}. Nếu bị chặn chuyển hướng, bấm nút dự phòng.`, "ok", data.shortUrl);
         window.location.href = data.shortUrl;
       } catch (e) {
         btn.disabled = false;
-        setStatus(e.message || "Lỗi tạo link");
+        const pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) || "null");
+        setStatus(
+          `Lỗi tạo link (${e.message}). Kiểm tra API Link4M / captcha hoặc thử lại.`,
+          "err",
+          pending?.shortUrl || ""
+        );
       }
     }
 
@@ -348,7 +485,7 @@
             <button class="btn" type="button">Get Key</button>
           </div>
         </div>`;
-      el.querySelector("button").addEventListener("click", (e) => startGetKey(item, e.currentTarget));
+      el.querySelector("button").addEventListener("click", (e) => openBotModal(item, e.currentTarget));
       return el;
     }
 
@@ -380,10 +517,7 @@
               <div class="title">${it.name}</div>
               <div class="desc">${it.desc}</div>
               <div class="desc">${it.ver} · ${it.os}</div>
-              <div class="meta">
-                <span>Giá bán:</span>
-                <span class="price">${it.price.toLocaleString("vi-VN")} đ</span>
-              </div>
+              <div class="meta"><span>Giá bán:</span><span class="price">${it.price.toLocaleString("vi-VN")} đ</span></div>
               <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:8px;">
                 <button class="btn ghost" onclick="setStatus('Chưa gắn link tệp cho ${it.name}.')">Tệp file</button>
                 <button class="btn" disabled>Hết hàng</button>
@@ -396,8 +530,8 @@
     async function verifyReturn() {
       const p = new URLSearchParams(location.search);
       if (p.get("verified") !== "1") return;
-      const pending = JSON.parse(sessionStorage.getItem("aseity_pending") || "{}");
-      const itemId = p.get("item") || pending.id || "bypass-aseity";
+      const pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) || "{}");
+      const itemId = p.get("item") || pending.id || "bypass-sseo";
       const found = FREE_ITEMS.find(x => x.id === itemId);
       setStatus("Đang xác thực key...");
       try {
@@ -411,22 +545,39 @@
         const now = new Date().toLocaleString("vi-VN");
         const list = getVault();
         list.unshift({ name: (found && found.name) || pending.name || itemId, key: data.key, time: now });
-        localStorage.setItem("aseity_keys", JSON.stringify(list.slice(0, 30)));
+        localStorage.setItem(VAULT_KEY, JSON.stringify(list.slice(0, 30)));
         history.replaceState({}, "", location.pathname);
         renderVault();
         switchTab("keys");
-        setStatus("Đã nhận key mới: " + data.key);
+        setStatus("Đã nhận key mới: " + data.key, "ok");
       } catch (e) {
-        setStatus(e.message || "Xác thực lỗi");
+        setStatus(e.message || "Xác thực lỗi", "err");
       }
     }
 
+    // Modal đổi tên
+    const authModal = document.getElementById("authModal");
+    document.getElementById("openAuthBtn").addEventListener("click", () => {
+      document.getElementById("authNameInput").value = getUserName();
+      authModal.classList.remove("hidden");
+    });
+    document.getElementById("authCancelBtn").addEventListener("click", () => authModal.classList.add("hidden"));
+    document.getElementById("authSaveBtn").addEventListener("click", () => {
+      const val = document.getElementById("authNameInput").value.trim();
+      if (!val) return setStatus("Tên không được để trống.", "err");
+      localStorage.setItem(USER_KEY, JSON.stringify({ displayName: val }));
+      authModal.classList.add("hidden");
+      renderVault();
+      setStatus(`Đã cập nhật tên hiển thị thành ${val}.`, "ok");
+    });
+
+    document.getElementById("navUser").addEventListener("click", () => { renderVault(); switchTab("keys"); });
     ["keySearch", "keyCat", "shopSearch", "shopInStock", "shopSort"].forEach(id => {
       document.getElementById(id).addEventListener("input", renderGrids);
       document.getElementById(id).addEventListener("change", renderGrids);
     });
     document.getElementById("clearKeysBtn").addEventListener("click", () => {
-      localStorage.removeItem("aseity_keys");
+      localStorage.removeItem(VAULT_KEY);
       renderVault();
     });
 
@@ -436,4 +587,3 @@
   </script>
 </body>
 </html>
-```[cite: 1, 2, 3, 4, 5]
