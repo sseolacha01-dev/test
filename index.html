@@ -3,21 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StoreFree Hub — Get Key + Anti-Bot</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>StoreFree Hub — Get Key + Guard</title>
   <style>
     :root {
       --bg: #f4f6fb; --surface: #ffffff; --ink: #0f172a; --muted: #64748b;
       --primary: #16a34a; --primary-hover: #15803d; --line: #e2e8f0; --chip: #f1f5f9;
+      --warn-bg: #fffbeb; --warn-border: #fcd34d; --warn-ink: #92400e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--ink); }
+    body { background: var(--bg); color: var(--ink); user-select: none; }
     .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
     .topbar-inner { max-width: 960px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
     .brand { font-weight: 800; color: var(--ink); text-decoration: none; }
-    .container { max-width: 960px; margin: 24px auto 60px; padding: 0 20px; }
+    .container { max-width: 960px; margin: 24px auto 60px; padding: 0 20px; display: grid; gap: 14px; }
+    .alert {
+      display: none; padding: 12px 14px; border-radius: 12px;
+      background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-ink); font-size: 0.9rem;
+    }
+    .alert.show { display: block; }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
-    .input { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; width: 150px; font-size: 0.95rem; }
+    .input { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; width: 150px; font-size: 0.95rem; user-select: text; }
     .btn { padding: 10px 16px; border-radius: 10px; border: 1px solid transparent; font-weight: 700; cursor: pointer; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -32,16 +39,17 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="https://sseolacha01-dev.github.io/test/">StoreFree Hub</a>
-      <span style="font-size:0.85rem;color:#64748b;">Anti-Bot v1</span>
+      <span style="font-size:0.85rem;color:#64748b;">Anti-Bot + Guard v2</span>
     </div>
   </header>
 
   <main class="container">
+    <div class="alert" id="guardAlert"></div>
+
     <section class="card">
-      <h1>Lấy Key qua Link4M (Chống bot cơ bản)</h1>
+      <h1>Lấy Key qua Link4M</h1>
       <p style="color:#64748b;margin-top:6px;">Giải phép tính ngắn, vượt Link4M rồi quay lại nhận key.</p>
 
-      <!-- Honeypot: bot hay tự điền field ẩn này -->
       <input class="hp" id="hpField" type="text" tabindex="-1" autocomplete="off">
 
       <div class="row">
@@ -69,15 +77,53 @@
     const COOLDOWN_SEC = 15;
     const MIN_PASS_SEC = 8;
 
+    // Bật STRICT_REFERRER = true nếu muốn chặn truy cập trực tiếp (không có referrer hợp lệ)
+    const STRICT_REFERRER = false;
+    const ALLOWED_REFERRER_HOSTS = ["link4m.com", "my.link4m.com", "sseolacha01-dev.github.io"];
+
     let expectedAns = 0;
     const statusText = document.getElementById("statusText");
     const btnStart = document.getElementById("btnStartKey");
+    const guardAlert = document.getElementById("guardAlert");
+
+    function showGuardWarning(msg) {
+      guardAlert.textContent = msg;
+      guardAlert.classList.add("show");
+    }
+
+    // Khóa thao tác cơ bản (chuột phải, kéo chọn, phím tắt DevTools thường gặp)
+    document.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      showGuardWarning("Đã khóa chuột phải trên trang Get Key.");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      const blocked =
+        e.key === "F12" ||
+        (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(k)) ||
+        (e.ctrlKey && ["u", "s"].includes(k));
+      if (blocked) {
+        e.preventDefault();
+        showGuardWarning("Thao tác kiểm tra mã nguồn/phím tắt đã bị chặn trên trang này.");
+      }
+    });
+
+    function isReferrerAllowed() {
+      if (!document.referrer) return !STRICT_REFERRER;
+      try {
+        const host = new URL(document.referrer).hostname.toLowerCase();
+        return ALLOWED_REFERRER_HOSTS.some((h) => host === h || host.endsWith("." + h));
+      } catch {
+        return !STRICT_REFERRER;
+      }
+    }
 
     function genCaptcha() {
       const a = Math.floor(Math.random() * 9) + 2;
       const b = Math.floor(Math.random() * 9) + 2;
       expectedAns = a + b;
-      document.getElementById("captchaLabel").textContent = `Xác minh: ${a} + ${b} =`;
+      document.getElementById("captchaLabel").textContent = `Xác minh: ${a} +${b} =`;
       document.getElementById("captchaAns").value = "";
     }
 
@@ -86,44 +132,7 @@
       const left = Math.ceil((until - Date.now()) / 1000);
       if (left > 0) {
         btnStart.disabled = true;
-        btnStart.textContent = `Chờ ${left}s...`;
-        return true;
-      }
-      btnStart.disabled = false;
-      btnStart.textContent = "Bắt đầu Get Key";
-      return false;
-    }
-
-    function makeState() {
-      return Math.random().toString(36).slice(2, 10).toUpperCase();
-    }
-
-    function showKey(key) {
-      document.getElementById("keyValue").textContent = key;
-      document.getElementById("keyBox").classList.add("show");
-    }
-
-    function checkReturn() {
-      const params = new URLSearchParams(location.search);
-      const state = params.get("state");
-      const verified = params.get("verified");
-      const usedStates = JSON.parse(localStorage.getItem("sf_used_states") || "[]");
-      const pendingRaw = localStorage.getItem("sf_pending_session");
-
-      if (verified === "1" && state && pendingRaw) {
-        const pending = JSON.parse(pendingRaw);
-        const elapsedSec = (Date.now() - pending.createdAt) / 1000;
-
-        if (usedStates.includes(state)) {
-          statusText.textContent = "State này đã được dùng rồi (chặn replay).";
-          return;
-        }
-        if (state !== pending.state) {
-          statusText.textContent = "Phiên không khớp.";
-          return;
-        }
-        if (elapsedSec < MIN_PASS_SEC) {
-          statusText.textContent = `Vượt quá nhanh (${elapsedSec.toFixed(1)}s). Nghi ngờ bot/bypass.`;
+        btnStart.textContent = `Chờ ${left}s...`; return true; } btnStart.disabled = false; btnStart.textContent = "Bắt đầu Get Key"; return false; }  function makeState() { return Math.random().toString(36).slice(2, 10).toUpperCase(); }  function showKey(key) { document.getElementById("keyValue").textContent = key; document.getElementById("keyBox").classList.add("show"); }  function checkReturn() { const params = new URLSearchParams(location.search); const state = params.get("state"); const verified = params.get("verified"); const usedStates = JSON.parse(localStorage.getItem("sf_used_states") \vert{}\vert{} "[]"); const pendingRaw = localStorage.getItem("sf_pending_session");  if (verified === "1" && state && pendingRaw) { if (!isReferrerAllowed()) { statusText.textContent = "Referrer không hợp lệ khi quay lại từ Link4M."; return; }  const pending = JSON.parse(pendingRaw); const elapsedSec = (Date.now() - pending.createdAt) / 1000;  if (usedStates.includes(state)) { statusText.textContent = "State này đã được dùng rồi (chặn replay)."; return; } if (state !== pending.state) { statusText.textContent = "Phiên không khớp."; return; } if (elapsedSec < MIN_PASS_SEC) { statusText.textContent = `Vượt quá nhanh (${elapsedSec.toFixed(1)}s). Nghi ngờ bot/bypass.`;
           return;
         }
 
@@ -143,7 +152,9 @@
         showKey(savedKey);
         statusText.textContent = "Đang hiển thị key đã nhận.";
       } else {
-        statusText.textContent = "Sẵn sàng tạo phiên Get Key.";
+        statusText.textContent = document.referrer
+          ? `Sẵn sàng tạo phiên (Referrer: ${document.referrer}).`
+          : "Sẵn sàng tạo phiên Get Key (chưa có referrer).";
       }
     }
 
@@ -165,34 +176,4 @@
       localStorage.setItem("sf_pending_session", JSON.stringify({ state, createdAt: Date.now() }));
       localStorage.setItem("sf_cd_until", String(Date.now() + COOLDOWN_SEC * 1000));
 
-      const returnUrl = `${BASE_SITE_URL}?verified=1&state=${encodeURIComponent(state)}`;
-      statusText.innerHTML = `Đã tạo phiên <strong>${state}</strong>. Mở Link4M xong quay lại <code>${returnUrl}</code>`;
-      genCaptcha();
-      updateCooldown();
-      window.open(FALLBACK_LINK4M_URL, "_blank", "noopener");
-    });
-
-    document.getElementById("btnNewCaptcha").addEventListener("click", genCaptcha);
-    document.getElementById("btnCopyKey").addEventListener("click", async () => {
-      const val = document.getElementById("keyValue").textContent;
-      if (val) {
-        await navigator.clipboard.writeText(val);
-        statusText.textContent = "Đã copy key.";
-      }
-    });
-    document.getElementById("btnResetKey").addEventListener("click", () => {
-      localStorage.removeItem("sf_pending_session");
-      localStorage.removeItem("sf_saved_key");
-      localStorage.removeItem("sf_cd_until");
-      document.getElementById("keyBox").classList.remove("show");
-      genCaptcha();
-      updateCooldown();
-      statusText.textContent = "Đã reset phiên.";
-    });
-
-    genCaptcha();
-    checkReturn();
-    setInterval(updateCooldown, 1000);
-  </script>
-</body>
-</html>
+      const returnUrl = `${BASE_SITE_URL}?verified=1&state=${encode
