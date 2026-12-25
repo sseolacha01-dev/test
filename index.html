@@ -147,4 +147,259 @@
     render();
   </script>
 </body>
+</html><!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StoreFree Hub — Kho Tài Nguyên & Công Cụ Miễn Phí</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --primary: #16a34a;
+      --primary-hover: #15803d;
+      --line: #e2e8f0;
+      --chip: #f1f5f9;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--ink); }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 14px 20px;
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 1.25rem; color: var(--ink); text-decoration: none;
+    }
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #16a34a, #0ea5e9);
+      display: grid; place-items: center; color: #fff; font-size: 1rem;
+    }
+    .search-wrap { flex: 1; min-width: 220px; position: relative; }
+    .search-wrap input {
+      width: 100%; padding: 10px 16px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--chip);
+      font-size: 0.95rem; outline: none;
+    }
+    .search-wrap input:focus { background: #fff; border-color: var(--primary); }
+
+    .hero {
+      max-width: 1180px; margin: 22px auto 0; padding: 0 20px;
+    }
+    .hero-box {
+      background: linear-gradient(120deg, #0f172a 0%, #1e293b 60%, #14532d 100%);
+      color: #fff; border-radius: 18px; padding: 28px 30px;
+      display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+    }
+    .hero-box h1 { font-size: 1.65rem; margin-bottom: 6px; }
+    .hero-box p { color: #cbd5e1; font-size: 0.98rem; max-width: 620px; }
+    .hero-stats { display: flex; gap: 14px; }
+    .stat {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px; padding: 10px 16px; text-align: center;
+    }
+    .stat strong { display: block; font-size: 1.2rem; }
+    .stat span { font-size: 0.78rem; color: #cbd5e1; }
+
+    .container { max-width: 1180px; margin: 22px auto 60px; padding: 0 20px; }
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .sort-select {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--surface); font-size: 0.88rem; color: var(--ink);
+    }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 18px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(15,23,42,0.08); }
+    .thumb {
+      height: 132px; display: grid; place-items: center; font-size: 2.6rem;
+      position: relative; color: #fff; font-weight: 700;
+    }
+    .badge-free {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(15,23,42,0.72); backdrop-filter: blur(4px);
+      color: #86efac; font-size: 0.72rem; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+    }
+    .card-body { padding: 15px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+    .meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+    .card-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.45; margin-bottom: 14px; flex: 1; }
+    .card-actions { display: flex; gap: 8px; }
+    .btn {
+      flex: 1; text-align: center; padding: 9px 10px; border-radius: 9px;
+      font-weight: 600; font-size: 0.86rem; text-decoration: none; cursor: pointer; border: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ghost { background: var(--chip); color: var(--ink); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; place-items: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--surface); border-radius: 16px; max-width: 520px; width: 100%;
+      padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+    }
+    .modal h2 { font-size: 1.3rem; margin-bottom: 8px; }
+    .modal p { color: var(--muted); font-size: 0.94rem; margin-bottom: 16px; line-height: 1.55; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-badge">SF</span>
+        <span>StoreFree Hub</span>
+      </a>
+      <div class="search-wrap">
+        <input id="q" type="search" placeholder="Tìm ứng dụng, template, công cụ, tài liệu...">
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-box">
+      <div>
+        <h1>Kho tài nguyên & công cụ miễn phí</h1>
+        <p>Tổng hợp ứng dụng gọn nhẹ, tiện ích trình duyệt, mẫu thiết kế và tài liệu học tập — cập nhật liên tục.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><strong id="statCount">0</strong><span>Tài nguyên</span></div>
+        <div class="stat"><strong>100%</strong><span>Miễn phí</span></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="toolbar">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-cat="all">Tất cả</button>
+        <button class="tab" data-cat="app">Phần mềm</button>
+        <button class="tab" data-cat="tool">Công cụ Web</button>
+        <button class="tab" data-cat="ui">Template & UI</button>
+        <button class="tab" data-cat="doc">Tài liệu</button>
+      </div>
+      <select class="sort-select" id="sort">
+        <option value="featured">Nổi bật</option>
+        <option value="downloads">Tải nhiều nhất</option>
+        <option value="name">Tên A → Z</option>
+      </select>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h2 id="mTitle"></h2>
+      <p id="mDesc"></p>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="mClose">Đóng</button>
+        <a class="btn btn-primary" id="mLink" href="#" target="_blank" rel="noopener">Tải xuống ngay</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DATA = [
+      { id: 1, title: "CleanPhoto Studio", cat: "app", tag: "Phần mềm", size: "48 MB", downloads: 9420, color: "linear-gradient(135deg,#2563eb,#38bdf8)", icon: "🖼️", desc: "Chỉnh sửa ảnh hàng loạt, nén dung lượng không vỡ nét, hỗ trợ xuất WebP và PNG." },
+      { id: 2, title: "JSON & Regex Lab", cat: "tool", tag: "Công cụ Web", size: "Online", downloads: 7310, color: "linear-gradient(135deg,#059669,#34d399)", icon: "⚡", desc: "Định dạng JSON, kiểm tra biểu thức chính quy và so sánh 2 đoạn cấu hình ngay trên trình duyệt." },
+      { id: 3, title: "SaaS Landing Kit", cat: "ui", tag: "Template & UI", size: "12 MB", downloads: 12800, color: "linear-gradient(135deg,#7c3aed,#c084fc)", icon: "🎨", desc: "Bộ giao diện landing page responsive gồm bảng giá, FAQ, hero và form đăng ký sạch mã." },
+      { id: 4, title: "CheatSheet SQL & Git", cat: "doc", tag: "Tài liệu", size: "3.4 MB", downloads: 5640, color: "linear-gradient(135deg,#ea580c,#fb923c)", icon: "📘", desc: "Tài liệu tra cứu nhanh câu lệnh Git, nhánh, rollback và truy vấn SQL thường dùng." },
+      { id: 5, title: "QuickClip Notes", cat: "app", tag: "Phần mềm", size: "22 MB", downloads: 6190, color: "linear-gradient(135deg,#0f766e,#2dd4bf)", icon: "📝", desc: "Lưu nhanh đoạn văn bản, mã nguồn và link tham khảo với phím tắt gọn." },
+      { id: 6, title: "Palette Contrast Check", cat: "tool", tag: "Công cụ Web", size: "Online", downloads: 4880, color: "linear-gradient(135deg,#db2777,#f472b6)", icon: "🎯", desc: "Kiểm tra độ tương phản chữ/nền chuẩn WCAG để tránh giao diện khó đọc." }
+    ];
+
+    let cat = "all";
+    const grid = document.getElementById("grid");
+    const q = document.getElementById("q");
+    const sort = document.getElementById("sort");
+    const modal = document.getElementById("modal");
+
+    document.getElementById("statCount").textContent = DATA.length;
+
+    function render() {
+      const kw = q.value.trim().toLowerCase();
+      let list = DATA.filter(x =>
+        (cat === "all" || x.cat === cat) &&
+        (x.title.toLowerCase().includes(kw) || x.desc.toLowerCase().includes(kw) || x.tag.toLowerCase().includes(kw))
+      );
+
+      if (sort.value === "downloads") list.sort((a, b) => b.downloads - a.downloads);
+      if (sort.value === "name") list.sort((a, b) => a.title.localeCompare(b.title, "vi"));
+
+      grid.innerHTML = list.length ? list.map(x => `
+        <article class="card">
+          <div class="thumb" style="background:${x.color}">
+            <span class="badge-free">FREE</span>
+            <span>${x.icon}</span>
+          </div>
+          <div class="card-body">
+            <div class="meta"><span>${x.tag}</span><span>${x.size}</span></div>
+            <h3 class="card-title">${x.title}</h3>
+            <p class="card-desc">${x.desc}</p>
+            <div class="card-actions">
+              <button class="btn btn-ghost" onclick="openDetail(${x.id})">Chi tiết</button>
+              <a class="btn btn-primary" href="#download-${x.id}" onclick="event.preventDefault();openDetail(${x.id})">Tải về</a>
+            </div>
+          </div>
+        </article>
+      `).join("") : `<p style="color:#64748b">Không có mục nào khớp từ khóa.</p>`;
+    }
+
+    window.openDetail = function(id) {
+      const item = DATA.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById("mTitle").textContent = `${item.title} (${item.size})`;
+      document.getElementById("mDesc").textContent = `${item.desc} — Đã có ${item.downloads.toLocaleString("vi-VN")} lượt tải.`;
+      document.getElementById("mLink").href = "#";
+      modal.classList.add("open");
+    };
+
+    document.getElementById("mClose").onclick = () => modal.classList.remove("open");
+    modal.onclick = e => { if (e.target === modal) modal.classList.remove("open"); };
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        cat = btn.dataset.cat;
+        render();
+      };
+    });
+
+    q.oninput = render;
+    sort.onchange = render;
+    render();
+  </script>
+</body>
 </html>
