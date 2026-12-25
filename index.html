@@ -1,37 +1,173 @@
-const WORKER_URL = "https://sseolacha.suongdodz.workers.dev";
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StoreFree Key System</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #121826;
+      --text: #e6edf7;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --border: #243047;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172238, var(--bg) 60%);
+      color: var(--text);
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.45);
+    }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    p { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent);
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .box {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #0d1320;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .box.show { display: block; }
+    .key-row { display: flex; gap: 8px; align-items: center; }
+    .key-val {
+      flex: 1;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 14px;
+      color: var(--ok);
+      word-break: break-all;
+    }
+    .copy-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #1a253b;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .status { margin-top: 12px; font-size: 13px; color: var(--muted); }
+    .status.err { color: var(--err); }
+    .status.ok { color: var(--ok); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Lấy Key Truy Cập</h1>
+    <p>Hoàn tất bước rút gọn trên Link4M để hệ thống xác thực phiên và cấp key tự động.</p>
 
-async function createKeyLink() {
-  const res = await fetch(`${WORKER_URL}/create`, { method: "POST" });
-  const data = await res.json();
-  if (!res.ok || !data.ok || !data.shortUrl) {
-    throw new Error(data.error || "Không tạo được link Link4M");
-  }
-  sessionStorage.setItem("sf_auth", JSON.stringify({
-    state: data.state,
-    exp: data.exp,
-    sig: data.sig
-  }));
-  window.location.href = data.shortUrl;
-}
+    <button id="getKeyBtn" class="btn" type="button">Vượt Link4M để lấy Key</button>
 
-async function verifyReturnedSession() {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("verified") !== "1") return null;
+    <div id="resultBox" class="box">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Key của bạn:</div>
+      <div class="key-row">
+        <div id="keyText" class="key-val"></div>
+        <button id="copyBtn" class="copy-btn" type="button">Copy</button>
+      </div>
+    </div>
 
-  const payload = {
-    state: params.get("state"),
-    exp: params.get("exp"),
-    sig: params.get("sig")
-  };
-  const res = await fetch(`${WORKER_URL}/verify`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-  const data = await res.json();
-  if (!res.ok || !data.ok) {
-    throw new Error(data.error || "Xác thực thất bại");
-  }
-  history.replaceState({}, "", window.location.pathname);
-  return data.key;
-}
+    <div id="status" class="status"></div>
+  </main>
+
+  <script>
+    const WORKER_URL = "https://sseolacha.suongdodz.workers.dev";
+    const btn = document.getElementById("getKeyBtn");
+    const statusEl = document.getElementById("status");
+    const resultBox = document.getElementById("resultBox");
+    const keyText = document.getElementById("keyText");
+    const copyBtn = document.getElementById("copyBtn");
+
+    function setStatus(msg, type = "") {
+      statusEl.textContent = msg;
+      statusEl.className = "status" + (type ? " " + type : "");
+    }
+
+    async function createKeyLink() {
+      btn.disabled = true;
+      setStatus("Đang tạo link Link4M...");
+      const res = await fetch(`${WORKER_URL}/create`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok || !data.ok || !data.shortUrl) {
+        throw new Error(data.error || "Không tạo được link Link4M");
+      }
+      sessionStorage.setItem("sf_auth", JSON.stringify({
+        state: data.state, exp: data.exp, sig: data.sig
+      }));
+      window.location.href = data.shortUrl;
+    }
+
+    async function verifyReturnedSession() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("verified") !== "1") return;
+
+      setStatus("Đang xác thực chữ ký từ server...");
+      const payload = {
+        state: params.get("state"),
+        exp: params.get("exp"),
+        sig: params.get("sig")
+      };
+      const res = await fetch(`${WORKER_URL}/verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Xác thực thất bại");
+      }
+      history.replaceState({}, "", window.location.pathname);
+      keyText.textContent = data.key;
+      resultBox.classList.add("show");
+      setStatus("Xác thực thành công!", "ok");
+    }
+
+    btn.addEventListener("click", () => {
+      createKeyLink().catch(err => {
+        btn.disabled = false;
+        setStatus(err.message || "Có lỗi xảy ra", "err");
+      });
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(keyText.textContent);
+      copyBtn.textContent = "Đã copy";
+      setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
+    });
+
+    verifyReturnedSession().catch(err => {
+      setStatus(err.message || "Xác thực thất bại", "err");
+    });
+  </script>
+</body>
+</html>
